@@ -12,6 +12,8 @@ import { ZoneLegend } from './ZoneLegend';
 import { describeRank, linearRank, isMirrored } from '../core/math/rank';
 import { ReadingDetails } from './ReadingDetails';
 import { isOrigin } from '../core/math/points';
+import { productFactors } from '../core/pipeline/factors';
+import { CellWorking, type CellRef } from './CellWorking';
 
 const KIND_TITLES = { translate: 'Translate', rotate: 'Rotate', scale: 'Scale' } as const;
 
@@ -24,6 +26,8 @@ export function InspectorPanel() {
   const pipeline = useMemo(() => toPipeline(blocks), [blocks]);
   const t = effectivePlayhead(playhead, pipeline.length);
   const view = useMemo(() => inspectAt(pipeline, t, mode), [pipeline, t, mode]);
+  const [activeCell, setActiveCell] = useState<CellRef | null>(null);
+  const factors = productFactors(pipeline, t, mode);
   const rank = linearRank(view.cumulative);
   const mirrored = isMirrored(view.cumulative);
 
@@ -67,7 +71,8 @@ export function InspectorPanel() {
         <p className="inspector-heading">
           Product so far · {mode === 'world' ? 'world axes' : 'local axes'}
         </p>
-        <MatrixView caption={`M = ${product}`} matrix={view.cumulative} zoneOp={null} />
+        <MatrixView caption={`M = ${product}`} matrix={view.cumulative} zoneOp={null} activeCell={activeCell} onCellFocus={setActiveCell} />
+        <CellWorking factors={factors} cell={activeCell} />
         <p className={`rank-badge${rank < 3 ? ' is-collapsed' : ''}`}>
           Rank {rank}: {describeRank(rank)}
           {mirrored && ' · mirrored (determinant < 0)'}
