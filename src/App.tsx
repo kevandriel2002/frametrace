@@ -1,4 +1,4 @@
-import logo from './assets/logo.png'
+import logo from './assets/logo.svg'
 import { useEffect } from 'react';
 // Displays PipelinePanel(user controls) and ViewportCanvas(geometric implementation)
 import { PipelinePanel } from './ui/PipelinePanel';
