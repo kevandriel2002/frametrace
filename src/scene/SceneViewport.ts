@@ -29,6 +29,8 @@ import { createPivotMarker } from './pivotMarker';
 import { createTether, updateTether } from './tether';
 import { createVertexOverlay, type VertexOverlay } from './vertexOverlay';
 import { createWorldAxes } from './worldAxes';
+import { rotationGuide } from '../core/pipeline/rotationGuide';
+import { createSweepRing, type SweepRing } from './sweepRing';
 
 export type ViewportStores = {
   pipeline: StoreApi<PipelineState>;
@@ -50,6 +52,7 @@ export class SceneViewport {
   private readonly localAxes: LocalAxes;
   private readonly pivotMarker: Sprite;
   private readonly tether: Line;
+  private readonly sweepRing: SweepRing;
   private readonly unsubscribe: () => void;
   private model: Group;
   private vertexOverlay: VertexOverlay;
@@ -102,6 +105,9 @@ export class SceneViewport {
     this.tether = createTether();
     this.scene.add(this.tether);
 
+    this.sweepRing = createSweepRing();
+    this.scene.add(this.sweepRing.group);
+
     const { model, display, labels } = stores.view.getState();
     this.model = createModel(model, display);
     this.transformed.add(this.model);
@@ -153,10 +159,12 @@ export class SceneViewport {
     const pivot = pivotAt(pipeline, t, mode);
     this.pivotMarker.position.set(...pivot.world);
 
-    const [centre] = transformPoints(matrix, [MODEL_CENTRES[this.stores.view.getState().model]]);
+    const model = this.stores.view.getState().model;
+    const [centre] = transformPoints(matrix, [MODEL_CENTRES[model]]);
     const target = centre ?? pivot.world;
     const length = Math.hypot(...target.map((v, i) => v - (pivot.world[i] ?? 0)));
     updateTether(this.tether, pivot.world, target, pivot.kind !== 'translate' && pivot.kind !== null && length > 1e-6);
+    this.sweepRing.update(rotationGuide(pipeline, t, mode, MODEL_CENTRES[model]), mode);
   }
 
   private swapModel(): void {

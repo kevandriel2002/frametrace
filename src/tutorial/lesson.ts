@@ -43,7 +43,7 @@ export const LESSON: readonly TutorialStep[] = [
     id: 'rotate',
     target: 'pipeline',
     title: 'Turn it',
-    body: 'Add a Rotate step below it, about the Y axis, by 90°. Watch where the object goes: it swings around the world origin, not around itself.',
+    body: 'Add a Rotate step below it, about the Y axis, by 90°. Watch where the object goes: it swings around the world origin, not around itself. The purple ring traces the path. Point your right thumb along the purple axis arrow: your fingers curl the positive way.',
     done: ({ pipeline }) => {
       const [first, second] = pipeline;
       return (
