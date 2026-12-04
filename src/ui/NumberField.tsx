@@ -6,6 +6,7 @@ type Props = {
   value: number;
   step: number;
   className?: string;
+  format?: (value: number) => string;
   onChange: (value: number) => void;
   onEditStart: () => void;
   onEditEnd: () => void;
@@ -16,6 +17,7 @@ export function NumberField({
   value,
   step,
   className,
+  format = String,
   onChange,
   onEditStart,
   onEditEnd,
@@ -28,9 +30,9 @@ export function NumberField({
       <input
         type="number"
         step={step}
-        value={draft ?? String(value)}
+        value={draft ?? format(value)}
         onFocus={() => {
-          setDraft(String(value));
+          setDraft(format(value));
           onEditStart();
         }}
         onChange={(event) => {

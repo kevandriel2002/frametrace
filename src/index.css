@@ -481,11 +481,66 @@ input:focus-visible {
   gap: 6px;
 }
 
+.rotate-editor {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
 .rotate-fields {
   display: grid;
-  grid-template-columns: auto 1fr;
   gap: 6px;
-  align-items: center;
+}
+
+.rotate-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.angle-dial {
+  cursor: grab;
+  touch-action: none;
+  border-radius: 50%;
+}
+
+.angle-dial:active {
+  cursor: grabbing;
+}
+
+.angle-dial:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.dial-track {
+  fill: var(--bg);
+  stroke: var(--border);
+  stroke-width: 2;
+}
+
+.dial-zero {
+  stroke: var(--muted);
+  stroke-width: 2;
+}
+
+.dial-arc {
+  fill: none;
+  stroke: var(--kind-rotate);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.dial-hand {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.dial-handle {
+  fill: var(--kind-rotate);
+  stroke: var(--text);
+  stroke-width: 1.5;
 }
 
 .number-field {
