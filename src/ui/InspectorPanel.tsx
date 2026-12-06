@@ -14,6 +14,7 @@ import { ReadingDetails } from './ReadingDetails';
 import { isOrigin } from '../core/math/points';
 import { productFactors } from '../core/pipeline/factors';
 import { CellWorking, type CellRef } from './CellWorking';
+import { PointWorking } from './PointWorking';
 
 const KIND_TITLES = { translate: 'Translate', rotate: 'Rotate', scale: 'Scale' } as const;
 
@@ -77,7 +78,8 @@ export function InspectorPanel() {
           Rank {rank}: {describeRank(rank)}
           {mirrored && ' · mirrored (determinant < 0)'}
         </p>
-        <ReadingDetails />
+        <ReadingDetails /> 
+        <PointWorking matrix={view.cumulative}/>
       </div>
       
       <ZoneLegend />

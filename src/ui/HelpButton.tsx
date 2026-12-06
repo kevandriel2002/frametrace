@@ -20,7 +20,7 @@ export function HelpButton() {
           <dt>Timeline</dt>
           <dd>Play, scrub or rewind through the steps. Rewind replays backwards; it does not change your pipeline.</dd>
           <dt>Inspector</dt>
-          <dd>The current step's matrix and the product so far. Hover a cell to see what it controls.</dd>
+          <dd>The current step's matrix and the product so far. Hover a cell to see what it controls. Point at a cell of the product to see its row × column working. Click a corner of the object (or choose one under Corner) to see p′ = M · p worked out.</dd>
         </dl>
         <h3>Keyboard</h3>
         <ul>

@@ -696,6 +696,29 @@ input:focus-visible {
   font-weight: 600;
 }
 
+/* Point Working */
+.point-working {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.point-picker select {
+  margin-left: 6px;
+}
+
+.point-rows p {
+  margin: 0;
+}
+
+.point-row {
+  font-family: var(--mono, ui-monospace, monospace);
+}
+
+.point-w {
+  color: var(--muted);
+}
+
 /* Matrix */
 .matrix {
   border-collapse: separate;
