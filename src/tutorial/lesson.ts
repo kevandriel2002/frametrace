@@ -93,7 +93,7 @@ export const LESSON: readonly TutorialStep[] = [
     id: 'inspector',
     target: 'inspector',
     title: 'The numbers behind it',
-    body: 'The inspector shows the numbers. In the product, the fourth column holds the translation. Can you find the 3?',
+    body: 'The inspector shows the numbers. In the product, the fourth column holds the translation.',
     enter: () => playbackStore.getState().jumpToEnd(),
   },
   {

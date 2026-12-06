@@ -8,14 +8,16 @@ import {
   Scene,
   Vector3,
   WebGLRenderer,
+  Matrix4,
   type Line,
   type Sprite,
+  type Mesh,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import type { StoreApi } from 'zustand/vanilla';
 import { transformPoints } from '../core/math/points';
-import { MODEL_CENTRES } from '../core/models';
+import { MODEL_CENTRES, MODEL_VERTICES } from '../core/models';
 import { pivotAt } from '../core/pipeline/pivot';
 import { composeAt, effectivePlayhead } from '../core/pipeline/playhead';
 import { toPipeline, type PipelineState } from '../store/pipelineStore';
@@ -31,6 +33,7 @@ import { createVertexOverlay, type VertexOverlay } from './vertexOverlay';
 import { createWorldAxes } from './worldAxes';
 import { rotationGuide } from '../core/pipeline/rotationGuide';
 import { createSweepRing, type SweepRing } from './sweepRing';
+import { createSelectionMarker } from './selectionMarker';
 
 export type ViewportStores = {
   pipeline: StoreApi<PipelineState>;
@@ -38,6 +41,8 @@ export type ViewportStores = {
   view: StoreApi<ViewState>;
 };
 
+const CLICK_SLOP = 4;
+const PICK_RADIUS = 14;
 export class SceneViewport {
   private readonly container: HTMLElement;
   private readonly stores: ViewportStores;
@@ -53,6 +58,9 @@ export class SceneViewport {
   private readonly pivotMarker: Sprite;
   private readonly tether: Line;
   private readonly sweepRing: SweepRing;
+  private readonly matrix = new Matrix4();
+  private readonly selectionMarker: Mesh;
+  private pressAt: {x: number; y: number} | null = null;
   private readonly unsubscribe: () => void;
   private model: Group;
   private vertexOverlay: VertexOverlay;
@@ -108,6 +116,13 @@ export class SceneViewport {
     this.sweepRing = createSweepRing();
     this.scene.add(this.sweepRing.group);
 
+    this.selectionMarker = createSelectionMarker();
+    this.scene.add(this.selectionMarker);
+
+    const canvas = this.renderer.domElement;
+    canvas.addEventListener('pointerdown', this.onPointerDown);
+    canvas.addEventListener('pointerup', this.onPointerUp);
+
     const { model, display, labels } = stores.view.getState();
     this.model = createModel(model, display);
     this.transformed.add(this.model);
@@ -134,6 +149,7 @@ export class SceneViewport {
         if (state.cameraRequest && state.cameraRequest !== previous.cameraRequest) {
           this.applyCamera(state.cameraRequest.view);
         }
+        if (state.selectedVertex !== previous.selectedVertex) this.updateSelection();
       }),
     ];
     this.unsubscribe = () => stops.forEach((stop) => stop());
@@ -150,6 +166,9 @@ export class SceneViewport {
     const { playhead, mode } = this.stores.playback.getState();
     const t = effectivePlayhead(playhead, pipeline.length);
     const matrix = composeAt(pipeline, t, mode);
+
+    this.matrix.copy(matrix);
+    this.updateSelection();
 
     this.transformed.matrix.copy(matrix);
     this.transformed.matrixWorldNeedsUpdate = true;
@@ -220,7 +239,49 @@ export class SceneViewport {
     setOpacity(this.localAxes.group, world ? 0.45 : 1);
   }
 
+  private readonly onPointerDown = (event: PointerEvent): void => {
+    this.pressAt = { x: event.clientX, y: event.clientY };
+  };
+
+  private readonly onPointerUp = (event: PointerEvent): void => {
+    const press = this.pressAt;
+    this.pressAt = null;
+    if (!press || Math.hypot(event.clientX - press.x, event.clientY - press.y) > CLICK_SLOP) return;
+    this.stores.view.getState().selectVertex(this.pickVertex(event.clientX, event.clientY));
+  };
+
+  private pickVertex(clientX: number, clientY: number): number | null {
+    const box = this.renderer.domElement.getBoundingClientRect();
+    const { model } = this.stores.view.getState();
+    const points = transformPoints(this.matrix, MODEL_VERTICES[model]);
+    let best: number | null = null;
+    let bestDistance = PICK_RADIUS;
+    for (const [index, point] of points.entries()) {
+      const screen = new Vector3(...point).project(this.camera);
+      if (screen.z > 1) continue;
+      const x = box.left + ((screen.x + 1) / 2) * box.width;
+      const y = box.top + ((1 - screen.y) / 2) * box.height;
+      const distance = Math.hypot(x - clientX, y - clientY);
+      if (distance < bestDistance) {
+        best = index;
+        bestDistance = distance;
+      }
+    }
+    return best;
+  }
+
+  private updateSelection(): void {
+    const { model, selectedVertex } = this.stores.view.getState();
+    const vertex = selectedVertex === null ? undefined : MODEL_VERTICES[model][selectedVertex];
+    const [point] = vertex ? transformPoints(this.matrix, [vertex]) : [];
+    this.selectionMarker.visible = point !== undefined;
+    if (point) this.selectionMarker.position.set(...point);
+  }
+
   dispose(): void {
+    const canvas = this.renderer.domElement;
+    canvas.removeEventListener('pointerdown', this.onPointerDown);
+    canvas.removeEventListener('pointerup', this.onPointerUp);
     this.renderer.setAnimationLoop(null);
     this.unsubscribe();
     this.resizeObserver.disconnect();
@@ -229,5 +290,6 @@ export class SceneViewport {
     this.renderer.dispose();
     this.renderer.domElement.remove();
     this.labelRenderer.domElement.remove();
+
   }
 }

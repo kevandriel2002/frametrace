@@ -696,6 +696,29 @@ input:focus-visible {
   font-weight: 600;
 }
 
+/* Point Working */
+.point-working {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.point-picker select {
+  margin-left: 6px;
+}
+
+.point-rows p {
+  margin: 0;
+}
+
+.point-row {
+  font-family: var(--mono, ui-monospace, monospace);
+}
+
+.point-w {
+  color: var(--muted);
+}
+
 /* Matrix */
 .matrix {
   border-collapse: separate;
@@ -779,6 +802,28 @@ input:focus-visible {
   gap: 6px;
   color: var(--muted);
   font-size: 12px;
+}
+
+.cell-working {
+  margin: 6px 0 0;
+  min-height: 2.6em;
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.cell-working.hint {
+  color: var(--muted);
+  font-family: inherit;
+}
+
+.term-zero {
+  opacity: 0.4;
+}
+
+[data-active] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 .drag-handle {

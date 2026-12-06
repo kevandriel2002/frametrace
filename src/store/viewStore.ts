@@ -14,15 +14,20 @@ export type ViewState = {
   setLabels: (labels: LabelMode) => void;
   cameraRequest: { view: CameraView } | null;
   requestCamera: (view: CameraView) => void;
+  selectedVertex: number | null;
+  selectVertex: (index: number | null) => void;
 };
 
 export const viewStore = createStore<ViewState>()((set) => ({
   model: 'house',
   display: 'solid',
   labels: 'one',
-  setModel: (model) => set({ model }),
+  cameraRequest: null,
+  selectedVertex: null,
+
+  setModel: (model) => set({ model, selectedVertex: null }),
   setDisplay: (display) => set({ display }),
   setLabels: (labels) => set({ labels }),
-  cameraRequest: null,
   requestCamera: (view) => set({ cameraRequest: { view } }),
+  selectVertex: (selectedVertex) => set({ selectedVertex }),
 }));
