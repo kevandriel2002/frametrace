@@ -37,8 +37,9 @@ export function PointWorking({ matrix }: { matrix: Matrix4 }) {
       {point ? (
         <div className="point-rows">
           <p>
-            p′ = M · p, with p = ({point.map(formatNumber).join(', ')}, 1). Each line is one row of M times p:
-          </p>
+            p′ = M · p, with p = ({point.map(formatNumber).join(', ')}, 1). Each line is one row of M times p. The
+            view marks this corner in blue and labels it p′.
+          </p>          
           {rows.map((row, i) => (
             <p key={NAMES[i]} className={i === 3 ? 'point-row point-w' : 'point-row'}>
               {NAMES[i]} = <Terms working={row} />

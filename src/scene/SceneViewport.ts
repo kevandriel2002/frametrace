@@ -11,7 +11,6 @@ import {
   Matrix4,
   type Line,
   type Sprite,
-  type Mesh,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
@@ -33,7 +32,6 @@ import { createVertexOverlay, type VertexOverlay } from './vertexOverlay';
 import { createWorldAxes } from './worldAxes';
 import { rotationGuide } from '../core/pipeline/rotationGuide';
 import { createSweepRing, type SweepRing } from './sweepRing';
-import { createSelectionMarker } from './selectionMarker';
 
 export type ViewportStores = {
   pipeline: StoreApi<PipelineState>;
@@ -59,7 +57,6 @@ export class SceneViewport {
   private readonly tether: Line;
   private readonly sweepRing: SweepRing;
   private readonly matrix = new Matrix4();
-  private readonly selectionMarker: Mesh;
   private pressAt: {x: number; y: number} | null = null;
   private readonly unsubscribe: () => void;
   private model: Group;
@@ -116,17 +113,14 @@ export class SceneViewport {
     this.sweepRing = createSweepRing();
     this.scene.add(this.sweepRing.group);
 
-    this.selectionMarker = createSelectionMarker();
-    this.scene.add(this.selectionMarker);
-
     const canvas = this.renderer.domElement;
     canvas.addEventListener('pointerdown', this.onPointerDown);
     canvas.addEventListener('pointerup', this.onPointerUp);
 
-    const { model, display, labels } = stores.view.getState();
+    const { model, display, labels, selectedVertex } = stores.view.getState();
     this.model = createModel(model, display);
     this.transformed.add(this.model);
-    this.vertexOverlay = createVertexOverlay(model, labels);
+    this.vertexOverlay = createVertexOverlay(model, labels, selectedVertex);
     this.scene.add(this.vertexOverlay.group);
 
     this.updateFrameEmphasis();
@@ -142,14 +136,13 @@ export class SceneViewport {
       }),
       stores.view.subscribe((state, previous) => {
         if (state.model !== previous.model || state.display !== previous.display) this.swapModel();
-        if (state.model !== previous.model || state.labels !== previous.labels) {
+        if (state.model !== previous.model || state.labels !== previous.labels || state.selectedVertex !== previous.selectedVertex) {
           this.rebuildVertexOverlay();
           this.updateTransform();
         }
         if (state.cameraRequest && state.cameraRequest !== previous.cameraRequest) {
           this.applyCamera(state.cameraRequest.view);
         }
-        if (state.selectedVertex !== previous.selectedVertex) this.updateSelection();
       }),
     ];
     this.unsubscribe = () => stops.forEach((stop) => stop());
@@ -168,7 +161,6 @@ export class SceneViewport {
     const matrix = composeAt(pipeline, t, mode);
 
     this.matrix.copy(matrix);
-    this.updateSelection();
 
     this.transformed.matrix.copy(matrix);
     this.transformed.matrixWorldNeedsUpdate = true;
@@ -196,8 +188,8 @@ export class SceneViewport {
 
   private rebuildVertexOverlay(): void {
     this.vertexOverlay.dispose();
-    const { model, labels } = this.stores.view.getState();
-    this.vertexOverlay = createVertexOverlay(model, labels);
+    const { model, labels, selectedVertex } = this.stores.view.getState();
+    this.vertexOverlay = createVertexOverlay(model, labels, selectedVertex);
     this.scene.add(this.vertexOverlay.group);
   }
 
@@ -268,14 +260,6 @@ export class SceneViewport {
       }
     }
     return best;
-  }
-
-  private updateSelection(): void {
-    const { model, selectedVertex } = this.stores.view.getState();
-    const vertex = selectedVertex === null ? undefined : MODEL_VERTICES[model][selectedVertex];
-    const [point] = vertex ? transformPoints(this.matrix, [vertex]) : [];
-    this.selectionMarker.visible = point !== undefined;
-    if (point) this.selectionMarker.position.set(...point);
   }
 
   dispose(): void {

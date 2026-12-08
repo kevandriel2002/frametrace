@@ -169,6 +169,12 @@ input:focus-visible {
   white-space: nowrap;
 }
 
+.vertex-label.is-selected {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
 /* Panel */
 .panel {
   grid-area: panel;
