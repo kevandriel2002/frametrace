@@ -10,6 +10,7 @@ import { followPipelineEdits } from './store/links';
 import { pipelineStore } from './store/pipelineStore';
 import { playbackStore } from './store/playbackStore';
 import { BottomDock } from './ui/BottomDock';
+import { CodeDrawer } from './ui/CodeDrawer';
 import { startTutorialController } from './tutorial/controller';
 import { hasSeenTutorial } from './tutorial/seen';
 import { TutorialOverlay } from './tutorial/TutorialOverlay';
@@ -32,6 +33,7 @@ function App() {
       <header className='app-header'>
         <TutorialButton />
         <HelpButton />
+        <CodeDrawer />
         <img src={logo} alt='' className='app-logo' />
         <span className='app-title'>FrameTrace</span>
       </header>

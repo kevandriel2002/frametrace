@@ -21,6 +21,11 @@ export function HelpButton() {
           <dd>Play, scrub or rewind through the steps. Rewind replays backwards; it does not change your pipeline.</dd>
           <dt>Inspector</dt>
           <dd>The current step's matrix and the product so far. Hover a cell to see what it controls. Point at a cell of the product to see its row × column working. Click a corner of the object (or choose one under Corner) to see p′ = M · p worked out.</dd>
+          <dt>Code</dt>
+          <dd>
+            Shows code that builds the same matrix as your pipeline. It follows the reading you've chosen:
+            world uses premultiply, local uses multiply. Copy it into your own Three.js project.
+          </dd>
         </dl>
         <h3>Keyboard</h3>
         <ul>
