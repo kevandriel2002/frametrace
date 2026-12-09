@@ -13,6 +13,9 @@ import { PivotEditor } from './PivotEditor';
 import { AngleDial } from './AngleDial';
 import { piFraction, toDegrees, toRadians } from '../core/math/angles';
 import { formatNumber } from '../core/math/format';
+// Step Warnings
+import { withAxis } from '../core/math/guardrails';
+import { StepWarnings } from './StepWarnings';
 
 const TITLES: Record<Operation['kind'], string> = {
   translate: 'Translate',
@@ -132,6 +135,10 @@ function BlockEditor({ block }: { block: Block }) {
             onChange={(factors) => editBlock(id, { ...op, factors })}
             onEditStart={beginEdit}
             onEditEnd={endEdit}
+          />
+          <StepWarnings
+            op={op}
+            onFix={(axis, value) => replaceBlock(id, { ...op, factors: withAxis(op.factors, axis, value) })}
           />
           <PivotEditor id={id} op={op} />
         </>

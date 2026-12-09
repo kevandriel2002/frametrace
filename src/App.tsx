@@ -19,6 +19,7 @@ import { HelpButton } from './ui/HelpButton';
 import { FrameBadge } from './ui/FrameBadge';
 import { TutorialButton } from './tutorial/TutorialButton';
 import { ViewButtons } from './ui/ViewButtons';
+import { ShapeBadge } from './ui/ShapeBadge';
 
 function App() {
   useUndoShortcuts();
@@ -40,7 +41,10 @@ function App() {
       <PipelinePanel />
       <main className="app-viewport" data-tour="viewport">
         <ViewportCanvas />
-        <FrameBadge />
+        <div className='viewport-badges'>
+          <FrameBadge />
+          <ShapeBadge />
+        </div>
         <ViewButtons />
       </main>
       <TimelineBar />
