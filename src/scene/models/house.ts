@@ -1,6 +1,7 @@
 import { BoxGeometry, ExtrudeGeometry, Group, Shape, type BufferGeometry } from 'three';
 import type { DisplayMode } from '../../store/viewStore';
 import { part } from './parts';
+import { createFaceLetter } from '../faceLetter';
 
 function roofGeometry(width: number, height: number, depth: number): ExtrudeGeometry {
   const shape = new Shape();
@@ -29,6 +30,11 @@ export function createHouse(display: DisplayMode): Group {
   add(new BoxGeometry(0.25, 0.6, 0.25), '#6b6b6b', 0.6, 1.7, -0.3);
   add(new BoxGeometry(0.4, 0.7, 0.05), '#4a3424', -0.5, 0.35, 0.775);
   add(new BoxGeometry(0.05, 0.4, 0.4), '#9fd3ff', 1.025, 0.7, 0.2);
+
+  const letter = createFaceLetter('F', 0.55);
+  letter.position.set(0.4, 0.6, 0.751);
+  house.add(letter);
+
 
   return house;
 }
