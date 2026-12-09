@@ -14,7 +14,7 @@ export function HelpButton() {
           <dt>Object</dt>
           <dd>Choose what to transform. The cube, line and plane can show their corner coordinates.</dd>
           <dt>Pipeline</dt>
-          <dd>Add translate, rotate and scale steps. Open “About” on a rotate or scale step to choose its pivot. Drag ⠿ or use ↑ ↓ to change their order. Rotate steps have a dial: drag it (hold Shift for 1° steps) or type degrees or radians.</dd>          
+          <dd>Add translate, rotate and scale steps. Open “About” on a rotate or scale step to choose its pivot. Drag ⠿ or use ↑ ↓ to change their order. Rotate steps have a dial: drag it (hold Shift for 1° steps) or type degrees or radians. Scale steps warn about values of 0, very small or very large values, and explain negative values. A badge in the view shows when the result is mirrored or flattened, and the F on the house and cube reads backwards in a mirror.</dd>          
           <dt>Reading</dt>
           <dd>World / Local in the timeline bar. World runs the steps top to bottom about the world axes; Local runs them bottom to top about the object’s own axes. Both end in the same place.</dd>
           <dt>Timeline</dt>

@@ -175,6 +175,64 @@ input:focus-visible {
   font-weight: 700;
 }
 
+/* Step Warnings */
+.step-warnings {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.step-warning {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.step-warning.is-warning {
+  color: var(--warning, #ffa94d);
+}
+
+.step-warning button {
+  padding: 2px 8px;
+  font-size: 12px;
+}
+
+.shape-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1px solid var(--kind-scale);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.55);
+  color: var(--text);
+  font-size: 12px;
+}
+
+.shape-badge.is-flat {
+  border-color: var(--warning, #ffa94d);
+}
+
+.viewport-badges {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: calc(100% - 340px);
+  pointer-events: none;
+}
+
+.viewport-badges > * {
+  position: static;
+}
+
 /* Panel */
 .panel {
   grid-area: panel;
