@@ -111,6 +111,36 @@ input:focus-visible {
   display: block;
 }
 
+/* Arrow Styles */
+.offscreen-arrow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: rgb(15 17 21 / 0.85);
+  color: var(--accent);
+  font-size: 11px;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.offscreen-arrow[hidden] {
+  display: none;
+}
+
+.offscreen-arrow-glyph {
+  display: block;
+  font-size: 20px;
+  line-height: 1;
+}
+
 /* View Buttons */
 .view-buttons {
   position: absolute;
