@@ -2,10 +2,12 @@ import {
   AmbientLight,
   Color,
   DirectionalLight,
+  Frustum,
   GridHelper,
   Group,
   PerspectiveCamera,
   Scene,
+  Sphere,
   Vector3,
   WebGLRenderer,
   Matrix4,
@@ -15,8 +17,11 @@ import {
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import type { StoreApi } from 'zustand/vanilla';
+import { clipPlanes } from '../core/camera/clipping';
+import { edgeArrow } from '../core/camera/edgeArrow';
+import { frameDistance, transformedSphere, type BoundingSphere } from '../core/camera/framing';
 import { transformPoints } from '../core/math/points';
-import { MODEL_CENTRES, MODEL_VERTICES } from '../core/models';
+import { MODEL_CENTRES, MODEL_VERTICES, MODEL_BOUNDS } from '../core/models';
 import { pivotAt } from '../core/pipeline/pivot';
 import { composeAt, effectivePlayhead } from '../core/pipeline/playhead';
 import { toPipeline, type PipelineState } from '../store/pipelineStore';
@@ -32,6 +37,8 @@ import { createVertexOverlay, type VertexOverlay } from './vertexOverlay';
 import { createWorldAxes } from './worldAxes';
 import { rotationGuide } from '../core/pipeline/rotationGuide';
 import { createSweepRing, type SweepRing } from './sweepRing';
+import { CameraTween } from './cameraTween';
+import { createOffscreenArrow, type OffscreenArrow } from './offscreenArrow';
 
 export type ViewportStores = {
   pipeline: StoreApi<PipelineState>;
@@ -41,6 +48,10 @@ export type ViewportStores = {
 
 const CLICK_SLOP = 4;
 const PICK_RADIUS = 14;
+const WORLD_SPHERE: BoundingSphere = { centre: [0, 0, 0], radius: 10 * Math.SQRT2 };
+const MIN_VISIBLE_RADIUS = 0.05;
+const FLY_MS = 450; // flight time in ms
+const FALLBACK_DIRECTION = new Vector3(7, 5.5, 9).normalize(); // direction of starting camera from target
 export class SceneViewport {
   private readonly container: HTMLElement;
   private readonly stores: ViewportStores;
@@ -61,6 +72,13 @@ export class SceneViewport {
   private readonly unsubscribe: () => void;
   private model: Group;
   private vertexOverlay: VertexOverlay;
+  private readonly tween = new CameraTween();
+  private readonly arrow: OffscreenArrow;
+  private readonly frustum = new Frustum();
+  private readonly viewProjection = new Matrix4();
+  private readonly visibleSphere = new Sphere();
+  private readonly scratch = new Vector3();
+  private objectSphere: BoundingSphere | null = null;
 
   constructor(container: HTMLElement, stores: ViewportStores) {
     this.container = container;
@@ -69,6 +87,8 @@ export class SceneViewport {
     this.renderer = new WebGLRenderer({ antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(this.renderer.domElement);
+
+    this.arrow = createOffscreenArrow(container, () => this.frameObject());
 
     this.labelRenderer = new CSS2DRenderer();
     this.labelRenderer.domElement.className = 'label-layer';
@@ -83,8 +103,11 @@ export class SceneViewport {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.target.set(0, 0.5, 0);
+    this.controls.minDistance = 0.01; //fixes 'stuck at 0' zoom
+    this.controls.maxDistance = 1e9; //stops endless zoom-out
     this.controls.update();
     this.controls.saveState();
+    this.controls.addEventListener('start', this.onControlsStart);
 
     this.scene.add(new AmbientLight(0xffffff, 0.6));
     const sun = new DirectionalLight(0xffffff, 1.5);
@@ -161,6 +184,7 @@ export class SceneViewport {
     const matrix = composeAt(pipeline, t, mode);
 
     this.matrix.copy(matrix);
+    this.objectSphere = transformedSphere(matrix, MODEL_BOUNDS[this.stores.view.getState().model]);
 
     this.transformed.matrix.copy(matrix);
     this.transformed.matrixWorldNeedsUpdate = true;
@@ -194,8 +218,12 @@ export class SceneViewport {
   }
 
   private applyCamera(view: CameraView): void {
+    if (view === 'frame') {
+      this.frameObject();
+      return;
+    }
     if (view === 'reset') {
-      this.controls.reset();
+      this.flyTo(this.controls.position0, this.controls.target0);
       return;
     }
     const target = this.controls.target;
@@ -206,8 +234,72 @@ export class SceneViewport {
         : view === 'right'
           ? new Vector3(1, 0, 0)
           : new Vector3(0, 1, 0.0001).normalize();
-    this.camera.position.copy(target).addScaledVector(direction, distance);
-    this.controls.update();
+    this.flyTo(target.clone().addScaledVector(direction, distance), target);
+  }
+
+  private frameObject(): void {
+    const sphere = this.objectSphere;
+    if (!sphere) {
+      this.applyCamera('reset');
+      return;
+    }
+    const centre = new Vector3(...sphere.centre);
+    const direction = this.scratch.subVectors(this.camera.position, this.controls.target);
+    if (direction.lengthSq() < 1e-12) direction.copy(FALLBACK_DIRECTION);
+    else direction.normalize();
+    const distance = frameDistance(sphere.radius, this.camera.fov, this.camera.aspect);
+    this.flyTo(centre.clone().addScaledVector(direction, distance), centre);
+  }
+
+  private flyTo(position: Vector3, target: Vector3): void {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.tween.begin(this.camera.position, this.controls.target, position, target, performance.now(), reduceMotion ? 0 : FLY_MS);
+  }
+
+  private readonly onControlsStart = (): void => {
+    this.tween.cancel();
+  };
+
+  private updateClipPlanes(): void {
+    const { position } = this.camera;
+    const { target } = this.controls;
+    const { near, far } = clipPlanes({
+      camera: [position.x, position.y, position.z],
+      target: [target.x, target.y, target.z],
+      object: this.objectSphere,
+      world: WORLD_SPHERE,
+    });
+    if (near !== this.camera.near || far !== this.camera.far) {
+      this.camera.near = near;
+      this.camera.far = far;
+      this.camera.updateProjectionMatrix();
+    }
+  }
+
+  private updateOffscreenArrow(): void {
+    const sphere = this.objectSphere;
+    if (!sphere) {
+      this.arrow.update(null, 0);
+      return;
+    }
+
+    this.camera.updateMatrixWorld();
+    this.viewProjection.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
+    this.frustum.setFromProjectionMatrix(this.viewProjection);
+    this.visibleSphere.center.set(...sphere.centre);
+    this.visibleSphere.radius = Math.max(sphere.radius, MIN_VISIBLE_RADIUS);
+
+    if (this.frustum.intersectsSphere(this.visibleSphere)) {
+      this.arrow.update(null, 0);
+      return;
+    }
+
+    const inView = this.scratch.copy(this.visibleSphere.center).applyMatrix4(this.camera.matrixWorldInverse);
+    const { clientWidth, clientHeight } = this.container;
+    this.arrow.update(
+      edgeArrow(inView.x, inView.y, clientWidth, clientHeight),
+      this.visibleSphere.center.distanceTo(this.controls.target),
+    );
   }
 
   private resize(): void {
@@ -220,7 +312,10 @@ export class SceneViewport {
   }
 
   private frame(): void {
+    this.tween.step(performance.now(), this.camera.position, this.controls.target);
     this.controls.update();
+    this.updateClipPlanes();
+    this.updateOffscreenArrow();
     this.renderer.render(this.scene, this.camera);
     this.labelRenderer.render(this.scene, this.camera);
   }
@@ -269,7 +364,9 @@ export class SceneViewport {
     this.renderer.setAnimationLoop(null);
     this.unsubscribe();
     this.resizeObserver.disconnect();
+    this.controls.removeEventListener('start', this.onControlsStart);
     this.controls.dispose();
+    this.arrow.dispose();
     disposeObject(this.scene);
     this.renderer.dispose();
     this.renderer.domElement.remove();

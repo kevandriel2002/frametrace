@@ -3,7 +3,7 @@ import type { ModelKind } from '../core/models';
 
 export type DisplayMode = 'solid' | 'wireframe';
 export type LabelMode = 'none' | 'one' | 'all';
-export type CameraView = 'reset' | 'front' | 'right' | 'top';
+export type CameraView = 'frame' |'reset' | 'front' | 'right' | 'top';
 
 export type ViewState = {
   model: ModelKind;
