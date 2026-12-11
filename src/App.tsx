@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { PipelinePanel } from './ui/PipelinePanel';
 import { ViewportCanvas } from './ui/ViewportCanvas';
 import { useUndoShortcuts } from './ui/useUndoShortcuts';
+import { useViewShortcuts } from './ui/useViewShortcuts';
 import { TimelineBar } from './ui/TimelineBar';
 import { usePlaybackClock } from './ui/usePlaybackClock';
 import { followPipelineEdits } from './store/links';
@@ -23,6 +24,7 @@ import { ShapeBadge } from './ui/ShapeBadge';
 
 function App() {
   useUndoShortcuts();
+  useViewShortcuts();
   usePlaybackClock();
   useEffect(() => followPipelineEdits(pipelineStore, playbackStore), []);
   useEffect(() => startTutorialController(), []);

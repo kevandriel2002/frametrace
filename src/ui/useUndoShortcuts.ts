@@ -1,14 +1,8 @@
 // Listens for key presses anywhere on the page
 import { useEffect } from 'react';
 import { pipelineStore } from '../store/pipelineStore';
+import { isFormField } from './Keyboard';
 
-function isFormField(target: EventTarget | null): boolean {
-  return (
-    target instanceof HTMLInputElement ||
-    target instanceof HTMLTextAreaElement ||
-    target instanceof HTMLSelectElement
-  );
-}
 
 export function useUndoShortcuts(): void {
   useEffect(() => {

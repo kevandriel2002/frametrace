@@ -15,6 +15,8 @@ export function HelpButton() {
           <dd>Choose what to transform. The cube, line and plane can show their corner coordinates.</dd>
           <dt>Pipeline</dt>
           <dd>Add translate, rotate and scale steps. Open “About” on a rotate or scale step to choose its pivot. Drag ⠿ or use ↑ ↓ to change their order. Rotate steps have a dial: drag it (hold Shift for 1° steps) or type degrees or radians. Scale steps warn about values of 0, very small or very large values, and explain negative values. A badge in the view shows when the result is mirrored or flattened, and the F on the house and cube reads backwards in a mirror.</dd>          
+          <dt>View</dt>
+          <dd>Drag to orbit, scroll to zoom, right-drag to pan. Frame flies the camera to the object; Reset goes back to the starting view; Front, Right and Top turn around the point you're looking at. If the object leaves the screen, an arrow on the edge points to it and shows how far away it is. Click the arrow to frame it.</dd>
           <dt>Reading</dt>
           <dd>World / Local in the timeline bar. World runs the steps top to bottom about the world axes; Local runs them bottom to top about the object’s own axes. Both end in the same place.</dd>
           <dt>Timeline</dt>
@@ -30,6 +32,7 @@ export function HelpButton() {
         <h3>Keyboard</h3>
         <ul>
           <li>Ctrl+Z: undo · Ctrl+Y or Ctrl+Shift+Z: redo</li>
+          <li>F: frame the object · Home: reset the view</li>
           <li>Reorder a step: Tab to ⠿, Space to pick up, arrow keys to move, Space to drop</li>
           <li>Esc: close this dialog or the tutorial</li>
         </ul>
