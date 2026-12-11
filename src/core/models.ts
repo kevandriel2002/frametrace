@@ -43,6 +43,16 @@ export const HIGHLIGHTED_VERTEX: Record<ModelKind, number | null> = {
   plane: 2,
 };
 
+// Bounding box in the model's own local coordinates
+export type Bounds = { readonly min: Vec3; readonly max: Vec3 };
+
+export const MODEL_BOUNDS: Record<ModelKind, Bounds> = {
+  house: { min: [-1.1, 0, -0.85], max: [1.1, 2, 0.85] },
+  cube: { min: [0, 0, 0], max: [1, 1, 1] },
+  segment: { min: [0, 0, 0], max: [2, 1, 0] },
+  plane: { min: [0, 0, 0], max: [1, 1, 0] },
+};
+
 export const MODEL_CENTRES: Record<ModelKind, Vec3> = {
   house: [0, 1, 0],
   cube: [0.5, 0.5, 0.5],
