@@ -22,3 +22,4 @@ export function useViewShortcuts(): void {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 }
+

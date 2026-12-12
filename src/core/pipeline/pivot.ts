@@ -3,6 +3,7 @@
 import { Matrix4 } from 'three';
 import { formatPoint } from '../math/format';
 import { transformPoints } from '../math/points';
+import { composePipeline } from './compose';
 import { composeAt, type FrameMode } from './playhead';
 import type { Operation, Pipeline, Vec3 } from './types';
 
@@ -46,4 +47,12 @@ export function describePivot(info: PivotInfo, mode: FrameMode): string {
   const verb = info.kind === 'rotate' ? 'turns' : 'scales';
   const space = mode === 'world' ? 'world coordinates' : 'the object’s coordinates';
   return `${step} ${verb} about ${formatPoint(info.local)} in ${space}`;
+}
+
+// Returns the object centre for the step at position index
+export function objectCentreAt(pipeline: Pipeline, index: number, mode: FrameMode, centre: Vec3): Vec3 {
+  if (mode === 'local') return centre;
+  const before = composePipeline(pipeline.slice(0, Math.max(index, 0)));
+  const [moved] = transformPoints(before, [centre]);
+  return moved ?? centre;
 }

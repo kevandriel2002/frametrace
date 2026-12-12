@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { transformPoints } from '../math/points';
 import { MODEL_CENTRES } from '../models';
-import { rotate, translate } from './operations';
-import { describePivot, pivotAt } from './pivot';
+import { composePipeline } from './compose';
+import { rotate, scale, translate } from './operations';
+import { describePivot, objectCentreAt, pivotAt } from './pivot';
 import { composeAt } from './playhead';
 import type { Vec3 } from './types';
 
@@ -72,5 +73,32 @@ describe('describePivot', () => {
     expect(describePivot(pivotAt([translate(1, 0, 0)], 1, 'local'), 'local')).toBe(
       'Step 1 moves along the object’s own axes',
     );
+  });
+});
+
+describe('objectCentreAt', () => {
+  const moved = [translate(3, 0, 0), rotate('z', 90)];
+
+  it('is the model centre for the first step, in either reading', () => {
+    expectNear(objectCentreAt(moved, 0, 'world', centre), centre);
+    expectNear(objectCentreAt(moved, 0, 'local', centre), centre);
+  });
+
+  it('follows the earlier steps in the world reading', () => {
+    expectNear(objectCentreAt(moved, 1, 'world', centre), [3.5, 0.5, 0.5]);
+  });
+
+  it('stays the model centre in the local reading', () => {
+    expectNear(objectCentreAt(moved, 1, 'local', centre), centre);
+  });
+
+  it('gives a pivot that keeps the centre still in the world reading', () => {
+    const before = [translate(3, 0, 0), scale(2, 1, 1), rotate('y', 30)];
+    const p = objectCentreAt([...before, rotate('z', 90)], before.length, 'world', centre);
+    for (const step of [rotate('z', 90, p), rotate('x', -45, p), scale(3, 0.5, 2, p)]) {
+      const [still] = transformPoints(composePipeline(before), [centre]);
+      const [after] = transformPoints(composePipeline([...before, step]), [centre]);
+      expectNear(after ?? [NaN, NaN, NaN], still ?? [NaN, NaN, NaN]);
+    }
   });
 });
