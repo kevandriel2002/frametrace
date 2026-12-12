@@ -11,6 +11,10 @@ export type Block = {
 
 export type Blocks = readonly Block[];
 
+export type Locks = Readonly<Record<OperationKind, boolean>>;
+
+export const NO_LOCKS: Locks = { translate: false, rotate: false, scale: false };
+
 export const HISTORY_LIMIT = 100;
 
 export const DEMO_PIPELINE: Pipeline = [scale(1, 1.5, 1), rotate('y', 45), translate(3, 0, 0)];
@@ -41,6 +45,7 @@ export type PipelineState = {
   // Versions that have been undone
   future: readonly Blocks[];
   editStart: Blocks | null;
+  locks: Locks;
 
   addBlock: (kind: OperationKind) => void;
   removeBlock: (id: string) => void;
@@ -57,6 +62,9 @@ export type PipelineState = {
 
   undo: () => void;
   redo: () => void;
+
+  toggleLock: (kind: OperationKind) => void;
+  unlockAll: () => void;
 };
 
 function replaceOp(blocks: Blocks, id: string, op: Operation): Blocks {
@@ -70,6 +78,11 @@ function moveItem<T>(items: readonly T[], from: number, to: number): T[] {
   if (item === undefined) return result;
   result.splice(to, 0, item);
   return result;
+}
+
+function isLockedBlock(state: PipelineState, id: string): boolean {
+  const block = state.blocks.find((b) => b.id === id);
+  return block !== undefined && state.locks[block.op.kind];
 }
 
 // Saves current blocks into past, sets new block and clears future
@@ -89,12 +102,13 @@ export const pipelineStore = createStore<PipelineState>()((set) => ({
   past: [],
   future: [],
   editStart: null,
+  locks: NO_LOCKS,
 
   addBlock: (kind) =>
-    set((s) => withHistory(s, [...s.blocks, createBlock(NEW_OPERATIONS[kind])])),
+    set((s) => (s.locks[kind] ? s : withHistory(s, [...s.blocks, createBlock(NEW_OPERATIONS[kind])]))),
 
   removeBlock: (id) =>
-    set((s) => withHistory(s, s.blocks.filter((block) => block.id !== id))),
+    set((s) => (isLockedBlock(s, id) ? s : withHistory(s, s.blocks.filter((block) => block.id !== id)))),
 
   moveBlock: (id, toIndex) =>
     set((s) => {
@@ -104,7 +118,7 @@ export const pipelineStore = createStore<PipelineState>()((set) => ({
     }),
 
   replaceBlock: (id, op) =>
-    set((s) => withHistory(s, replaceOp(s.blocks, id, op))),
+    set((s) => (isLockedBlock(s, id) ? s : withHistory(s, replaceOp(s.blocks, id, op)))),
 
   setPipeline: (pipeline) =>
     set((s) => withHistory(s, pipeline.map(createBlock))),
@@ -113,7 +127,7 @@ export const pipelineStore = createStore<PipelineState>()((set) => ({
     set((s) => (s.editStart ? s : { editStart: s.blocks })),
 
   editBlock: (id, op) =>
-    set((s) => ({ blocks: replaceOp(s.blocks, id, op) })),
+    set((s) => (isLockedBlock(s, id) ? s : { blocks: replaceOp(s.blocks, id, op) })),
 
   endEdit: () =>
     set((s) => {
@@ -146,4 +160,9 @@ export const pipelineStore = createStore<PipelineState>()((set) => ({
         editStart: null,
       };
     }),
+
+  toggleLock: (kind) =>
+    set((s) => ({ locks: { ...s.locks, [kind]: !s.locks[kind] } })),
+
+  unlockAll: () => set({ locks: NO_LOCKS }),
 }));

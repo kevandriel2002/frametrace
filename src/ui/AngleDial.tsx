@@ -24,10 +24,10 @@ type Props = {
   onChange: (degrees: number) => void;
   onEditEnd: () => void;
   onStep: (degrees: number) => void;
+  disabled?: boolean;
 };
 
-export function AngleDial({ value, onEditStart, onChange, onEditEnd, onStep }: Props) {
-  const drag = useRef<{ last: number; total: number } | null>(null);
+export function AngleDial({ value, onEditStart, onChange, onEditEnd, onStep, disabled = false }: Props) {  const drag = useRef<{ last: number; total: number } | null>(null);
 
   const pointerAngle = (event: PointerEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -37,6 +37,7 @@ export function AngleDial({ value, onEditStart, onChange, onEditEnd, onStep }: P
   };
 
   const onPointerDown = (event: PointerEvent<SVGSVGElement>) => {
+    if (disabled) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = { last: pointerAngle(event), total: value };
     onEditStart();
@@ -61,6 +62,7 @@ export function AngleDial({ value, onEditStart, onChange, onEditEnd, onStep }: P
   };
 
   const onKeyDown = (event: KeyboardEvent<SVGSVGElement>) => {
+    if (disabled) return;
     const step = event.shiftKey ? SNAP : 1;
     const moves: Record<string, number> = { ArrowRight: step, ArrowUp: step, ArrowLeft: -step, ArrowDown: -step };
     if (event.key === 'Home') {
@@ -78,12 +80,13 @@ export function AngleDial({ value, onEditStart, onChange, onEditEnd, onStep }: P
 
   return (
     <svg
-      className="angle-dial"
+      className={disabled ? 'angle-dial is-disabled' : 'angle-dial'}
       width={SIZE}
       height={SIZE}
       viewBox={`0 0 ${SIZE} ${SIZE}`}
       role="slider"
-      tabIndex={0}
+      tabIndex={disabled ? -1 : 0}
+      aria-disabled={disabled || undefined}
       aria-label="Rotation angle"
       aria-valuemin={-LIMIT}
       aria-valuemax={LIMIT}
