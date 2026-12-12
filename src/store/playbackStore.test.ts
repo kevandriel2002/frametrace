@@ -97,3 +97,4 @@ describe('mode', () => {
     expect(state().mode).toBe('local');
   });
 });
+

@@ -22,6 +22,7 @@ import { edgeArrow } from '../core/camera/edgeArrow';
 import { frameDistance, transformedSphere, type BoundingSphere } from '../core/camera/framing';
 import { transformPoints } from '../core/math/points';
 import { MODEL_CENTRES, MODEL_VERTICES, MODEL_BOUNDS } from '../core/models';
+import { composePipeline } from '../core/pipeline/compose';
 import { pivotAt } from '../core/pipeline/pivot';
 import { composeAt, effectivePlayhead } from '../core/pipeline/playhead';
 import { toPipeline, type PipelineState } from '../store/pipelineStore';
@@ -50,6 +51,7 @@ const CLICK_SLOP = 4;
 const PICK_RADIUS = 14;
 const WORLD_SPHERE: BoundingSphere = { centre: [0, 0, 0], radius: 10 * Math.SQRT2 };
 const MIN_VISIBLE_RADIUS = 0.05;
+const GHOST_OPACITY = 0.35;
 const FLY_MS = 450; // flight time in ms
 const FALLBACK_DIRECTION = new Vector3(7, 5.5, 9).normalize(); // direction of starting camera from target
 export class SceneViewport {
@@ -79,6 +81,7 @@ export class SceneViewport {
   private readonly visibleSphere = new Sphere();
   private readonly scratch = new Vector3();
   private objectSphere: BoundingSphere | null = null;
+  private ghost: Group | null = null;
 
   constructor(container: HTMLElement, stores: ViewportStores) {
     this.container = container;
@@ -146,6 +149,8 @@ export class SceneViewport {
     this.vertexOverlay = createVertexOverlay(model, labels, selectedVertex);
     this.scene.add(this.vertexOverlay.group);
 
+    this.rebuildGhost();
+
     this.updateFrameEmphasis();
     this.updateTransform();
 
@@ -163,6 +168,7 @@ export class SceneViewport {
           this.rebuildVertexOverlay();
           this.updateTransform();
         }
+        if (state.ghost !== previous.ghost || state.model !== previous.model) this.rebuildGhost();
         if (state.cameraRequest && state.cameraRequest !== previous.cameraRequest) {
           this.applyCamera(state.cameraRequest.view);
         }
@@ -208,6 +214,24 @@ export class SceneViewport {
     disposeObject(this.model);
     this.model = createModel(model, display);
     this.transformed.add(this.model);
+  }
+
+  private rebuildGhost(): void {
+    if (this.ghost) {
+      this.scene.remove(this.ghost);
+      disposeObject(this.ghost);
+      this.ghost = null;
+    }
+    const { ghost, model } = this.stores.view.getState();
+    if (!ghost) return;
+
+    const shape = createModel(model, 'wireframe');
+    setOpacity(shape, GHOST_OPACITY);
+    shape.matrixAutoUpdate = false;
+    shape.matrix.copy(composePipeline(ghost));
+    shape.matrixWorldNeedsUpdate = true;
+    this.ghost = shape;
+    this.scene.add(shape);
   }
 
   private rebuildVertexOverlay(): void {

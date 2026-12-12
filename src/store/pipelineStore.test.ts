@@ -196,3 +196,70 @@ describe('demo pipeline placement (M1)', () => {
     expectPoint(transformPoint(m, 1, 0, 0), 3 + Math.SQRT1_2, 0, -Math.SQRT1_2);
   });
 });
+
+describe('component locks', () => {
+  it('starts with nothing locked', () => {
+    expect(state().locks).toEqual({ translate: false, rotate: false, scale: false });
+  });
+
+  it('toggles one kind at a time', () => {
+    state().toggleLock('translate');
+    expect(state().locks).toEqual({ translate: true, rotate: false, scale: false });
+    state().toggleLock('translate');
+    expect(state().locks.translate).toBe(false);
+  });
+
+  it('ignores edits, replacements and deletes of a locked kind', () => {
+    const translateBlock = blockAt(2);
+    state().toggleLock('translate');
+    const before = state().blocks;
+
+    state().editBlock(translateBlock.id, translate(9, 9, 9));
+    state().replaceBlock(translateBlock.id, translate(9, 9, 9));
+    state().removeBlock(translateBlock.id);
+
+    expect(state().blocks).toBe(before);
+    expect(state().past).toHaveLength(0);
+  });
+
+  it('refuses to add a new step of a locked kind', () => {
+    state().toggleLock('scale');
+    state().addBlock('scale');
+    expect(state().blocks).toHaveLength(3);
+  });
+
+  it('still lets the other kinds change', () => {
+    state().toggleLock('translate');
+    state().toggleLock('scale');
+    const rotateBlock = blockAt(1);
+    state().replaceBlock(rotateBlock.id, rotate('y', 90));
+    expect(blockAt(1).op).toEqual(rotate('y', 90));
+  });
+
+  it('still lets a locked step be reordered', () => {
+    const translateBlock = blockAt(2);
+    state().toggleLock('translate');
+    state().moveBlock(translateBlock.id, 0);
+    expect(blockAt(0).id).toBe(translateBlock.id);
+  });
+
+  it('leaves undo free to travel back in time', () => {
+    const translateBlock = blockAt(2);
+    state().replaceBlock(translateBlock.id, translate(5, 0, 0));
+    state().toggleLock('translate');
+    state().undo();
+    expect(blockAt(2).op).toEqual(DEMO_PIPELINE[2]);
+  });
+
+  it('unlocks everything at once', () => {
+    state().toggleLock('translate');
+    state().toggleLock('rotate');
+    state().unlockAll();
+    expect(state().locks).toEqual({ translate: false, rotate: false, scale: false });
+  });
+
+  it('keeps locks out of the undo history', () => {
+    state().toggleLock('rotate');
+    expect(state().past).toHaveLength(0);
+  });
+});
