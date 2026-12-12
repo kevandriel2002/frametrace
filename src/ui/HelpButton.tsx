@@ -15,6 +15,10 @@ export function HelpButton() {
           <dd>Choose what to transform. The cube, line and plane can show their corner coordinates.</dd>
           <dt>Pipeline</dt>
           <dd>Add translate, rotate and scale steps. Open “About” on a rotate or scale step to choose its pivot. Drag ⠿ or use ↑ ↓ to change their order. Rotate steps have a dial: drag it (hold Shift for 1° steps) or type degrees or radians. Scale steps warn about values of 0, very small or very large values, and explain negative values. A badge in the view shows when the result is mirrored or flattened, and the F on the house and cube reads backwards in a mirror.</dd>          
+          <dt>Concepts</dt>
+          <dd>Choose a concept to load a ready-made example: T·R vs R·T, mirror vs half-turn, or rotating about the origin vs the object’s centre. Switch between its two versions; the other version appears as a faint wireframe ghost so you can compare them. Loading a concept replaces your steps, and Undo brings them back.</dd>
+          <dt>Lock</dt>
+          <dd>Lock translate, rotate or scale steps so they can’t be changed, added or deleted while you experiment with the others. Locked steps can still be moved, and Undo still works on everything.</dd>
           <dt>View</dt>
           <dd>Drag to orbit, scroll to zoom, right-drag to pan. Frame flies the camera to the object; Reset goes back to the starting view; Front, Right and Top turn around the point you're looking at. If the object leaves the screen, an arrow on the edge points to it and shows how far away it is. Click the arrow to frame it.</dd>
           <dt>Reading</dt>

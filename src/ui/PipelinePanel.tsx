@@ -17,6 +17,8 @@ import { pipelineStore, type OperationKind } from '../store/pipelineStore';
 import { BlockCard } from './BlockCard';
 import { playbackStore } from '../store/playbackStore';
 import { ModelPicker } from './ModelPicker';
+import { PresetMenu } from './PresetMenu';
+import { LockBar } from './LockBar';
 
 const ADD_BUTTONS: { kind: OperationKind; label: string }[] = [
   { kind: 'translate', label: '+ Translate' },
@@ -29,6 +31,7 @@ export function PipelinePanel() {
   const canUndo = useStore(pipelineStore, (s) => s.past.length > 0);
   const canRedo = useStore(pipelineStore, (s) => s.future.length > 0);
   const mode = useStore(playbackStore, (s) => s.mode);
+  const locks = useStore(pipelineStore, (s) => s.locks);
   const { addBlock, moveBlock, undo, redo } = pipelineStore.getState();
 
   const sensors = useSensors(
@@ -45,6 +48,7 @@ export function PipelinePanel() {
   return (
     <aside className="panel" data-tour="pipeline">
       <ModelPicker />
+      <PresetMenu />
       <header className="panel-header">
         <h2>Pipeline</h2>
         <div className="row">
@@ -59,11 +63,19 @@ export function PipelinePanel() {
 
       <div className="row" data-tour="add-buttons">
         {ADD_BUTTONS.map(({ kind, label }) => (
-          <button key={kind} type="button" onClick={() => addBlock(kind)}>
+          <button
+            key={kind}
+            type="button"
+            disabled={locks[kind]}
+            title={locks[kind] ? 'Unlock this kind of step to add another' : undefined}
+            onClick={() => addBlock(kind)}
+          >
             {label}
           </button>
         ))}
       </div>
+
+      <LockBar />
 
       <p className="hint">
         {mode === 'world'

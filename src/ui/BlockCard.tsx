@@ -34,6 +34,7 @@ type Props = {
 
 export function BlockCard({ block, index, count }: Props) {
   const { removeBlock, moveBlock } = pipelineStore.getState();
+  const locked = useStore(pipelineStore, (s) => s.locks[block.op.kind]);
   // dnd functionality
   const progress = useStore(playbackStore, (s) =>
     blockProgress(effectivePlayhead(s.playhead, count), index, count, s.mode),
@@ -51,6 +52,7 @@ export function BlockCard({ block, index, count }: Props) {
     `block-${block.op.kind}`,
     `is-${status}`,
     isDragging ? 'is-dragging' : '',
+    locked ? 'is-locked' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -75,6 +77,11 @@ export function BlockCard({ block, index, count }: Props) {
         </button>
         <span className="block-index">{step}</span>
         <span className="block-title">{TITLES[block.op.kind]}</span>
+        {locked && (
+          <span className="lock-badge" title="Locked. Unlock it in the Lock bar above.">
+            🔒
+          </span>
+        )}
         <button
           type="button"
           className="icon-button"
@@ -97,6 +104,7 @@ export function BlockCard({ block, index, count }: Props) {
           type="button"
           className="icon-button icon-button-danger"
           onClick={() => removeBlock(block.id)}
+          disabled={locked}
           aria-label={`Delete step ${step}`}
         >
           ✕
@@ -105,14 +113,15 @@ export function BlockCard({ block, index, count }: Props) {
       {status === 'active' && (
         <div className="block-progress" style={{ width: `${progress * 100}%` }} />
       )}
-      <BlockEditor block={block} />
+      <fieldset className="block-fields" disabled={locked} aria-label={`Step ${step} values`}>
+        <BlockEditor block={block} locked={locked} />
+      </fieldset>
     </li>
   );
 }
 
 
-function BlockEditor({ block }: { block: Block }) {
-  const { id, op } = block;
+function BlockEditor({ block, locked }: { block: Block; locked: boolean }) {  const { id, op } = block;
   const { beginEdit, editBlock, endEdit, replaceBlock } = pipelineStore.getState();
 
   switch (op.kind) {
@@ -150,6 +159,7 @@ function BlockEditor({ block }: { block: Block }) {
           <div className="rotate-editor">
             <AngleDial
               value={op.angleDeg}
+              disabled={locked}
               onEditStart={beginEdit}
               onChange={(angleDeg) => editBlock(id, { ...op, angleDeg })}
               onEditEnd={endEdit}

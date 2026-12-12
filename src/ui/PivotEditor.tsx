@@ -4,8 +4,9 @@ import { useStore } from 'zustand';
 import { formatPoint } from '../core/math/format';
 import { isOrigin, samePoint } from '../core/math/points';
 import { MODEL_CENTRES } from '../core/models';
+import { objectCentreAt } from '../core/pipeline/pivot';
 import type { RotateOp, ScaleOp } from '../core/pipeline/types';
-import { pipelineStore } from '../store/pipelineStore';
+import { pipelineStore, toPipeline } from '../store/pipelineStore';
 import { playbackStore } from '../store/playbackStore';
 import { viewStore } from '../store/viewStore';
 import { Vec3Fields } from './Vec3Fields';
@@ -18,9 +19,11 @@ type Props = {
 export function PivotEditor({ id, op }: Props) {
   const model = useStore(viewStore, (s) => s.model);
   const mode = useStore(playbackStore, (s) => s.mode);
+  const blocks = useStore(pipelineStore, (s) => s.blocks);
   const { beginEdit, editBlock, endEdit, replaceBlock } = pipelineStore.getState();
 
-  const centre = MODEL_CENTRES[model];
+  const index = blocks.findIndex((block) => block.id === id);
+  const centre = objectCentreAt(toPipeline(blocks), index, mode, MODEL_CENTRES[model]);
   const preset = isOrigin(op.pivot) ? 'Origin' : samePoint(op.pivot, centre) ? 'Object centre' : 'Custom point';
   const space = mode === 'world' ? 'world coordinates' : 'the object’s own coordinates';
 
@@ -52,7 +55,10 @@ export function PivotEditor({ id, op }: Props) {
         onEditStart={beginEdit}
         onEditEnd={endEdit}
       />
-      <p className="pivot-hint">Read in {space}.</p>
+      <p className="pivot-hint">
+        Read in {space}.
+        {mode === 'world' && index > 0 && ' Object centre means where the centre is just before this step.'}
+      </p>
     </details>
   );
 }
