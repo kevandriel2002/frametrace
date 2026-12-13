@@ -897,10 +897,130 @@ input:focus-visible {
   min-width: 5em;
 }
 
-.timeline-slider {
+.timeline-track {
+  position: relative;
   flex: 1 1 200px;
   min-width: 0;
-  accent-color: var(--accent);
+  height: 28px;
+}
+
+.timeline-chapters {
+  position: absolute;
+  top: 50%;
+  left: 7px;
+  right: 7px;
+  height: 6px;
+  display: flex;
+  gap: 3px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.timeline-chapter {
+  flex: 1;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--border);
+  transition: transform 120ms ease-out;
+}
+
+.timeline-chapter.is-hovered {
+  transform: scaleY(1.7);
+}
+
+.timeline-chapter-fill {
+  height: 100%;
+  background: var(--accent);
+}
+
+.chapter-translate .timeline-chapter-fill {
+  background: var(--kind-translate);
+}
+
+.chapter-rotate .timeline-chapter-fill {
+  background: var(--kind-rotate);
+}
+
+.chapter-scale .timeline-chapter-fill {
+  background: var(--kind-scale);
+}
+
+.timeline-slider {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+
+.timeline-slider:disabled {
+  cursor: default;
+}
+
+.timeline-slider::-webkit-slider-runnable-track {
+  height: 28px;
+  background: transparent;
+}
+
+.timeline-slider::-moz-range-track {
+  height: 28px;
+  background: transparent;
+}
+
+.timeline-slider::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  margin-top: 7px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: 0 0 0 1px var(--muted);
+}
+
+.timeline-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: 0 0 0 1px var(--muted);
+}
+
+.timeline-slider:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.timeline-tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  z-index: 10;
+  display: flex;
+  gap: 8px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel-2);
+  font-size: 12px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.timeline-tooltip-step {
+  font-weight: 600;
+}
+
+.timeline-tooltip-op {
+  color: var(--muted);
+  font-family: var(--mono);
 }
 
 .timeline-readout {
