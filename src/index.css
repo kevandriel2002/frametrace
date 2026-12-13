@@ -26,7 +26,25 @@
   --code-property: #9cdcfe;
   --code-constant: #4fc1ff;
   --code-punctuation: #8a909c;
-  font-family: system-ui, sans-serif;
+  --font-ui: system-ui, sans-serif;
+  --mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-family: var(--font-ui);
+}
+
+/* Font Styles */
+:root[data-font='hyperlegible'] {
+  --font-ui: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace;
+}
+
+:root[data-font='lexend'] {
+  --font-ui: 'Lexend Variable', system-ui, sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+
+:root[data-font='inter'] {
+  --font-ui: 'Inter Variable', system-ui, sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 }
 
 html,
@@ -272,7 +290,7 @@ input:focus-visible {
   border-radius: 4px;
   background: rgb(15 17 21 / 0.85);
   color: var(--text);
-  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-family: var(--mono);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -448,7 +466,7 @@ input:focus-visible {
 
 .preset-formula {
   margin: 0;
-  font-family: ui-monospace, monospace;
+  font-family: var(--mono);
   font-size: 13px;
   color: var(--accent);
 }
@@ -887,7 +905,7 @@ kbd {
 }
 
 .reading-details code {
-  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-family: var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -1223,7 +1241,7 @@ kbd {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 6px;
-  font-family: var(--mono, ui-monospace, monospace);
+  font-family: var(--mono);
   font-size: 12px;
   line-height: 1.5;
   white-space: pre;
@@ -1356,7 +1374,7 @@ kbd {
 }
 
 .point-row {
-  font-family: var(--mono, ui-monospace, monospace);
+  font-family: var(--mono);
 }
 
 .point-w {
@@ -1371,7 +1389,7 @@ kbd {
   border-left: 2px solid var(--muted);
   border-right: 2px solid var(--muted);
   border-radius: 6px;
-  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-family: var(--mono);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
@@ -1451,7 +1469,7 @@ kbd {
 .cell-working {
   margin: 6px 0 0;
   min-height: 2.6em;
-  font-family: var(--mono, ui-monospace, monospace);
+  font-family: var(--mono);
   font-size: 12px;
   line-height: 1.45;
 }
