@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { glmSnippet } from '../core/codegen/glm';
+import { tokenize } from '../core/codegen/highlight';
 import { threeSnippet } from '../core/codegen/three';
 import { pipelineStore, toPipeline } from '../store/pipelineStore';
 import { playbackStore } from '../store/playbackStore';
@@ -25,6 +26,8 @@ export function CodeDrawer() {
     const pipeline = toPipeline(blocks);
     return language === 'three' ? threeSnippet(pipeline, mode) : glmSnippet(pipeline);
   }, [blocks, mode, language]);
+
+  const tokens = useMemo(() => tokenize(code, language === 'three' ? 'javascript' : 'cpp'), [code, language]);
 
   useEffect(() => {
     if (!open) return;
@@ -90,7 +93,17 @@ export function CodeDrawer() {
           </div>
           <p className="code-note">{note}</p>
           <pre className="code-block" tabIndex={0}>
-            <code>{code}</code>
+            <code>
+              {tokens.map((token, index) =>
+                token.kind === 'plain' ? (
+                  token.text
+                ) : (
+                  <span key={index} className={`tok-${token.kind}`}>
+                    {token.text}
+                  </span>
+                ),
+              )}
+            </code>
           </pre>
         </aside>
       )}
