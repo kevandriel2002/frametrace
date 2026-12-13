@@ -4,6 +4,7 @@ import { glmSnippet } from '../core/codegen/glm';
 import { threeSnippet } from '../core/codegen/three';
 import { pipelineStore, toPipeline } from '../store/pipelineStore';
 import { playbackStore } from '../store/playbackStore';
+import { Splitter } from './Splitter';
 
 type Language = 'three' | 'glm';
 
@@ -65,6 +66,13 @@ export function CodeDrawer() {
 
       {open && (
         <aside id="code-drawer" className="code-drawer" aria-label="Generated code">
+          <Splitter
+            sizeKey="codeWidth"
+            orientation="vertical"
+            growth={-1}
+            label="Resize the code drawer"
+            className="splitter-code"
+          />
           <div className="code-drawer-bar">
             <div className="code-languages">
               {LANGUAGES.map(({ id, label }) => (

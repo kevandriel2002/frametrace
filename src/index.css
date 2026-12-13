@@ -64,14 +64,85 @@ input:focus-visible {
 /* Layout */
 .app {
   display: grid;
-  grid-template-columns: 340px 1fr;
-  grid-template-rows: auto 1fr;
+  grid-template-columns: min(var(--panel-width, 400px), calc(100vw - 360px)) auto 1fr;
+  grid-template-rows: auto 1fr auto auto;
   grid-template-areas:
-    'header   header'
-    'panel    viewport'
-    'panel    timeline'
-    'panel    dock';
+    'header header header'
+    'panel  split  viewport'
+    'panel  split  timeline'
+    'panel  split  dock';
   height: 100%;
+}
+
+/* Splitter */
+.splitter {
+  position: relative;
+  z-index: 6;
+  background: var(--border);
+  touch-action: none;
+}
+
+.splitter::after {
+  content: '';
+  position: absolute;
+}
+
+.splitter-vertical {
+  width: 1px;
+  cursor: col-resize;
+}
+
+.splitter-vertical::after {
+  inset: 0 -4px;
+}
+
+.splitter-horizontal {
+  height: 1px;
+  cursor: row-resize;
+}
+
+.splitter-horizontal::after {
+  inset: -4px 0;
+}
+
+.splitter:hover,
+.splitter:focus-visible {
+  background: var(--accent);
+  outline: none;
+}
+
+.splitter:focus-visible::after {
+  background: rgb(122 162 255 / 0.25);
+}
+
+.splitter-panel {
+  grid-area: split;
+}
+
+.splitter-code {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+}
+
+.splitter-dock {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+}
+
+:root.is-resizing-vertical,
+:root.is-resizing-vertical * {
+  cursor: col-resize !important;
+  user-select: none;
+}
+
+:root.is-resizing-horizontal,
+:root.is-resizing-horizontal * {
+  cursor: row-resize !important;
+  user-select: none;
 }
 
 .app-header {
@@ -92,7 +163,6 @@ input:focus-visible {
   font-weight: 700;
   font-size: 18px;
 }
-
 
 .app-viewport {
   position: relative;
@@ -266,8 +336,8 @@ input:focus-visible {
 /* Panel */
 .panel {
   grid-area: panel;
+  min-width: 0;
   background: var(--panel);
-  border-right: 1px solid var(--border);
   padding: 16px;
   overflow-y: auto;
   display: flex;
@@ -849,7 +919,7 @@ input:focus-visible {
   display: grid;
   grid-template-rows: auto auto 1fr;
   gap: 8px;
-  width: min(480px, 100vw);
+  width: min(var(--code-width, 560px), calc(100vw - 48px));
   padding: 12px;
   background: var(--panel);
   border-left: 1px solid var(--border);
@@ -899,6 +969,7 @@ input:focus-visible {
 /* Dock */
 .dock {
   grid-area: dock;
+  position: relative;
   min-width: 0;
   background: var(--panel);
   border-top: 1px solid var(--border);
@@ -920,7 +991,7 @@ input:focus-visible {
 }
 
 .dock-body {
-  max-height: 40vh;
+  height: min(var(--dock-height, 300px), 60vh);
   padding: 12px 16px;
   overflow: auto;
 }
@@ -1129,6 +1200,10 @@ input:focus-visible {
     'dock';
     height: auto;
     min-height: 100%;
+  }
+
+  .splitter-panel {
+    display: none;
   }
 
   .panel {
