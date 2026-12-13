@@ -21,6 +21,7 @@ import { FrameBadge } from './ui/FrameBadge';
 import { TutorialButton } from './tutorial/TutorialButton';
 import { ViewButtons } from './ui/ViewButtons';
 import { ShapeBadge } from './ui/ShapeBadge';
+import { Splitter } from './ui/Splitter';
 
 function App() {
   useUndoShortcuts();
@@ -41,6 +42,13 @@ function App() {
         <span className='app-title'>FrameTrace</span>
       </header>
       <PipelinePanel />
+      <Splitter
+        sizeKey="panelWidth"
+        orientation="vertical"
+        growth={1}
+        label="Resize the pipeline panel"
+        className="splitter-panel"
+      />
       <main className="app-viewport" data-tour="viewport">
         <ViewportCanvas />
         <div className='viewport-badges'>

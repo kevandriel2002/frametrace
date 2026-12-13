@@ -1,12 +1,22 @@
 // Collapsible bottom dock for matrix inspector
 import { useState } from 'react';
 import { InspectorPanel } from './InspectorPanel';
+import { Splitter } from './Splitter';
 
 export function BottomDock() {
   const [open, setOpen] = useState(true);
 
   return (
     <section className="dock" aria-label="Inspector" data-tour="inspector">
+      {open && (
+        <Splitter
+          sizeKey="dockHeight"
+          orientation="horizontal"
+          growth={-1}
+          label="Resize the inspector"
+          className="splitter-dock"
+        />
+      )}
       <div className="dock-header">
         <span className="dock-tab">Inspector</span>
         <button
