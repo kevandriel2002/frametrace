@@ -35,3 +35,9 @@ describe('code colours', () => {
     expect(contrastRatio(colour, BACKGROUND)).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+describe('interface text', () => {
+  it('shows error messages in a red that meets WCAG AA on the panel', () => {
+    expect(contrastRatio('#f2777a', '#181b21')).toBeGreaterThanOrEqual(4.5);
+  });
+});

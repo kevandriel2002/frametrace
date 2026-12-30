@@ -9,6 +9,7 @@
   --muted: #8a909c;
   --accent: #7aa2ff;
   --danger: #e5484d;
+  --danger-text: #f2777a;
   --axis-x: #d55e00;
   --axis-y: #009e73;
   --axis-z: #56b4e9;
@@ -181,6 +182,29 @@ input:focus-visible {
   background: var(--panel);
   border-bottom: 1px solid var(--border);
 }
+
+/* File Buttons */
+
+.file-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.file-message {
+  max-width: 48ch;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: right;
+  color: var(--muted);
+}
+
+.file-message.is-error {
+  color: var(--danger-text);
+}
+
 
 .app-logo {
   height: 28px;

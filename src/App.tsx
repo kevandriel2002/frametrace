@@ -22,6 +22,7 @@ import { TutorialButton } from './tutorial/TutorialButton';
 import { ViewButtons } from './ui/ViewButtons';
 import { ShapeBadge } from './ui/ShapeBadge';
 import { Splitter } from './ui/Splitter';
+import { FileButtons } from './ui/FileButtons';
 
 function App() {
   useUndoShortcuts();
@@ -40,6 +41,7 @@ function App() {
         <CodeDrawer />
         <img src={logo} alt='' className='app-logo' />
         <span className='app-title'>FrameTrace</span>
+        <FileButtons />
       </header>
       <PipelinePanel />
       <Splitter
