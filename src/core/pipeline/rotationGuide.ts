@@ -1,10 +1,12 @@
 import { Matrix4, Vector3 } from 'three';
 import { toRadians } from '../math/angles';
+import { formatNumber } from '../math/format';
 import { transformPoints } from '../math/points';
 import { composeAt, stepProgress, type FrameMode } from './playhead';
 import type { Axis, Pipeline, Vec3 } from './types';
 
 export const DEFAULT_RADIUS = 1;
+export const FULL_TURN = 360;
 
 const UNIT: Record<Axis, Vec3> = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
 const START_ON_AXIS: Record<Axis, Vec3> = { x: [0, 1, 0], y: [1, 0, 0], z: [1, 0, 0] };
@@ -95,4 +97,36 @@ export function guideAxis(guide: RotationGuide): { origin: Vec3; direction: Vec3
     origin: toVec3(origin),
     direction: length > 1e-9 ? toVec3(direction.divideScalar(length)) : guide.axis,
   };
+}
+
+// Returns angle capped at one turn either way
+export function oneTurnAtMost(deg: number): number {
+  return Math.abs(deg) >= FULL_TURN ? Math.sign(deg) * FULL_TURN : deg;
+}
+
+// How far into the current lap the angle is
+export function lapAngle(deg: number): number {
+  const remainder = deg % FULL_TURN;
+  return remainder === 0 && deg !== 0 ? Math.sign(deg) * FULL_TURN : remainder;
+}
+
+// Description for the card (ex: 12 full turns + 150)
+export function describeTurns(deg: number): string | null {
+  const size = Math.abs(deg);
+  const turns = Math.floor(size / FULL_TURN);
+  if (turns === 0) return null;
+  const remainder = size - turns * FULL_TURN;
+  const turnText = `${turns} full turn${turns === 1 ? '' : 's'}`;
+  return remainder < 1e-9 ? turnText : `${turnText} + ${formatNumber(remainder)}°`;
+}
+
+// SIzes dashes and arrows
+export function polylineLength(points: readonly Vec3[]): number {
+  let total = 0;
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1];
+    const b = points[i];
+    if (a && b) total += Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+  }
+  return total;
 }
