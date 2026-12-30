@@ -13,13 +13,25 @@ import {
   type Sprite,
 } from 'three';
 import type { FrameMode } from '../core/pipeline/playhead';
-import { guideArc, guideAxis, guidePoint, type RotationGuide } from '../core/pipeline/rotationGuide';
+import {
+  guideArc,
+  guideAxis,
+  guidePoint,
+  lapAngle,
+  oneTurnAtMost,
+  polylineLength,
+  type RotationGuide,
+} from '../core/pipeline/rotationGuide';
 import type { Axis, Vec3 } from '../core/pipeline/types';
 import { createLabel } from './labels';
 import { drawOnTop } from './overlay';
 
 const COLOR = '#c792ea';
 const SEGMENTS = 96;
+const DASHES_PER_TURN = 80;
+const MIN_DASH = 0.12;
+const MIN_GAP = 0.08;
+const GUIDE_SIZE_RADIUS = 3;
 const UP = new Vector3(0, 1, 0);
 
 const AXIS_LABELS: Record<FrameMode, Record<Axis, string>> = {
@@ -51,9 +63,14 @@ export function createSweepRing(): SweepRing {
   group.name = 'sweep-ring';
 
   const ring = makeLine(new LineBasicMaterial({ color: COLOR, transparent: true, opacity: 0.25 }));
-  const planned = makeLine(
-    new LineDashedMaterial({ color: COLOR, dashSize: 0.12, gapSize: 0.08, transparent: true, opacity: 0.6 }),
-  );
+  const dashes = new LineDashedMaterial({
+    color: COLOR,
+    dashSize: MIN_DASH,
+    gapSize: MIN_GAP,
+    transparent: true,
+    opacity: 0.6,
+  });
+  const planned = makeLine(dashes);
   const swept = makeLine(new LineBasicMaterial({ color: COLOR }));
   const head = new Mesh(new ConeGeometry(0.07, 0.18, 16), new MeshBasicMaterial({ color: COLOR }));
   const axisArrow = new ArrowHelper(UP, new Vector3(), 0.9, COLOR, 0.2, 0.12);
@@ -76,16 +93,23 @@ export function createSweepRing(): SweepRing {
     group.visible = guide !== null;
     if (!guide) return;
 
-    setPoints(ring, guideArc(guide, 0, 360, SEGMENTS));
-    setPoints(planned, guideArc(guide, 0, guide.totalDeg, SEGMENTS));
+    const circle = guideArc(guide, 0, 360, SEGMENTS);
+    const lap = polylineLength(circle);
+    const size = Math.max(1, lap / (2 * Math.PI) / GUIDE_SIZE_RADIUS);
+
+    setPoints(ring, circle);
+    dashes.dashSize = Math.max(MIN_DASH, (lap / DASHES_PER_TURN) * 0.6);
+    dashes.gapSize = Math.max(MIN_GAP, (lap / DASHES_PER_TURN) * 0.4);
+    setPoints(planned, guideArc(guide, 0, oneTurnAtMost(guide.totalDeg), SEGMENTS));
     planned.computeLineDistances();
-    setPoints(swept, guideArc(guide, 0, guide.sweptDeg, SEGMENTS));
+    setPoints(swept, guideArc(guide, 0, lapAngle(guide.sweptDeg), SEGMENTS));
 
     const end = new Vector3(...guidePoint(guide, guide.sweptDeg));
     const ahead = new Vector3(...guidePoint(guide, guide.sweptDeg + Math.sign(guide.totalDeg || 1) * 2));
     const tangent = ahead.sub(end);
     head.visible = Math.abs(guide.sweptDeg) > 0.5 && tangent.lengthSq() > 1e-12;
     if (head.visible) {
+      head.scale.setScalar(size);
       head.position.copy(end);
       head.quaternion.setFromUnitVectors(UP, tangent.normalize());
     }
@@ -94,6 +118,7 @@ export function createSweepRing(): SweepRing {
     const pointing = new Vector3(...direction);
     axisArrow.position.set(...origin);
     axisArrow.setDirection(pointing);
+    axisArrow.setLength(0.9 * size, 0.2 * size, 0.12 * size);
 
     labels.forEach((label) => {
       label.visible = false;
@@ -101,7 +126,7 @@ export function createSweepRing(): SweepRing {
     const label = labels.get(`${mode}-${guide.axisName}`);
     if (label) {
       label.visible = true;
-      label.position.set(...origin).addScaledVector(pointing, 1.15);
+      label.position.set(...origin).addScaledVector(pointing, 1.15 * size);
     }
   };
 

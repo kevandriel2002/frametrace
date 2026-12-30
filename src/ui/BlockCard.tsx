@@ -13,6 +13,7 @@ import { PivotEditor } from './PivotEditor';
 import { AngleDial } from './AngleDial';
 import { piFraction, toDegrees, toRadians } from '../core/math/angles';
 import { formatNumber } from '../core/math/format';
+import { describeTurns } from '../core/pipeline/rotationGuide';
 // Step Warnings
 import { withAxis } from '../core/math/guardrails';
 import { StepWarnings } from './StepWarnings';
@@ -154,6 +155,7 @@ function BlockEditor({ block, locked }: { block: Block; locked: boolean }) {  co
       );
     case 'rotate': {
       const pi = piFraction(op.angleDeg);
+      const turns = describeTurns(op.angleDeg);
       return (
         <>
           <div className="rotate-editor">
@@ -202,6 +204,7 @@ function BlockEditor({ block, locked }: { block: Block; locked: boolean }) {  co
           </div>
           <p className="rotate-hint">
             {pi !== null && `${formatNumber(op.angleDeg)}° = ${pi} rad. `}
+            {turns !== null && `That’s ${turns}; the ring shows one turn. `}
             Positive turns counter-clockwise, seen from the tip of the {op.axis.toUpperCase()} axis.
           </p>
           <PivotEditor id={id} op={op} />

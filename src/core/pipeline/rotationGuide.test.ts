@@ -3,8 +3,19 @@ import { transformPoints } from '../math/points';
 import { MODEL_CENTRES } from '../models';
 import { rotate, scale, translate } from './operations';
 import { composeAt, type FrameMode } from './playhead';
-import { DEFAULT_RADIUS, guideAxis, guidePoint, rotationGuide } from './rotationGuide';
+import {
+  DEFAULT_RADIUS,
+  describeTurns,
+  guideArc,
+  guideAxis,
+  guidePoint,
+  lapAngle,
+  oneTurnAtMost,
+  polylineLength,
+  rotationGuide,
+} from './rotationGuide';
 import type { Pipeline, Vec3 } from './types';
+
 
 const cube = MODEL_CENTRES.cube;
 
@@ -65,5 +76,57 @@ describe('rotationGuide', () => {
     const [centre] = transformPoints(composeAt(pipeline, t, mode), [cube]);
     if (!centre) throw new Error('expected a point');
     expectNear(guidePoint(guide, guide.sweptDeg), centre);
+  });
+});
+
+// Tests for big rotation fix (added after participant testing)
+describe('rotations of more than one turn', () => {
+  it('draws at most one turn', () => {
+    expect(oneTurnAtMost(150)).toBe(150);
+    expect(oneTurnAtMost(4470)).toBe(360);
+    expect(oneTurnAtMost(-800)).toBe(-360);
+  });
+
+  it('measures how far into the current lap the step is', () => {
+    expect(lapAngle(150)).toBe(150);
+    expect(lapAngle(4470)).toBe(150);
+    expect(lapAngle(-450)).toBe(-90);
+    expect(lapAngle(720)).toBe(360);
+    expect(lapAngle(0)).toBe(0);
+  });
+
+  it('describes whole turns in words', () => {
+    expect(describeTurns(150)).toBeNull();
+    expect(describeTurns(360)).toBe('1 full turn');
+    expect(describeTurns(4470)).toBe('12 full turns + 150°');
+    expect(describeTurns(-3747.717)).toBe('10 full turns + 147.717°');
+  });
+
+  it('measures the length of a path', () => {
+    expect(polylineLength([[0, 0, 0], [3, 4, 0], [3, 4, 12]])).toBeCloseTo(17, 12);
+    expect(polylineLength([])).toBe(0);
+  });
+
+  it('never joins far-apart points on the ring with a straight chord, however big the angle', () => {
+    for (const angle of [495, 4470, 11505, 13830, -13890, 17370.006]) {
+      const pipeline = [translate(3, 0, 0), rotate('y', angle)];
+      const guide = rotationGuide(pipeline, 2, 'world', cube);
+      expect(guide).not.toBeNull();
+      if (!guide) continue;
+      const points = guideArc(guide, 0, oneTurnAtMost(guide.totalDeg), 96);
+      const longestAllowed = 2 * guide.radius * Math.sin(((360 / 96) * Math.PI) / 360) + 1e-9;
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1] ?? [NaN, NaN, NaN];
+        const b = points[i] ?? [NaN, NaN, NaN];
+        expect(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])).toBeLessThanOrEqual(longestAllowed);
+      }
+    }
+  });
+
+  it('ends the current lap exactly where the arrow head is', () => {
+    const guide = rotationGuide([translate(3, 0, 0), rotate('y', 13830)], 1.6, 'world', cube);
+    expect(guide).not.toBeNull();
+    if (!guide) return;
+    expectNear(guidePoint(guide, lapAngle(guide.sweptDeg)), guidePoint(guide, guide.sweptDeg));
   });
 });
