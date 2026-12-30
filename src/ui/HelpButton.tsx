@@ -89,6 +89,15 @@ const SECTIONS: Section[] = [
     ],
   },
   {
+    term: 'Save & open',
+    summary: 'Keep a pipeline in a file',
+    points: [
+      'Save downloads your steps, the object and the reading as a small .json file.',
+      'Open loads a saved file. It replaces your steps, and Undo brings them back.',
+      'The file is plain text, so you can keep it, share it or attach it to a bug report.',
+    ],
+  },
+  {
     term: 'Layout',
     summary: 'Resize the panels',
     points: [
