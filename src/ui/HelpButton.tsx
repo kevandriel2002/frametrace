@@ -50,6 +50,7 @@ const SECTIONS: Section[] = [
       'Frame flies to the object; Reset goes back to the starting view; Front, Right and Top turn around the point you’re looking at.',
       'If the object leaves the screen, an arrow on the edge points to it. Click the arrow to frame it.',
       'A badge in the view shows when the result is mirrored or flattened. The F on the house and cube reads backwards in a mirror.',
+      'Pin result (P) keeps a faint wireframe of where the object ends up now. Change a step, and compare the new result with the pinned one.',
     ],
   },
   {
@@ -112,6 +113,7 @@ const SHORTCUTS: { keys: string[]; action: string }[] = [
   { keys: ['Ctrl', 'Y'], action: 'Redo (or Ctrl + Shift + Z)' },
   { keys: ['F'], action: 'Frame the object' },
   { keys: ['Home'], action: 'Reset the view' },
+  { keys: ['P'], action: 'Pin the result as a ghost, or unpin it' },
   { keys: ['←', '→'], action: 'Scrub the timeline (when it has focus)' },
   { keys: ['Page Up', 'Page Down'], action: 'Jump a whole step on the timeline' },
   { keys: ['Space'], action: 'Pick up or drop a step (Tab to ⠿ first, then arrow keys to move)' },

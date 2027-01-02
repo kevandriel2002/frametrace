@@ -21,6 +21,7 @@ import { FrameBadge } from './ui/FrameBadge';
 import { TutorialButton } from './tutorial/TutorialButton';
 import { ViewButtons } from './ui/ViewButtons';
 import { ShapeBadge } from './ui/ShapeBadge';
+import { PinBadge } from './ui/PinBadge';
 import { Splitter } from './ui/Splitter';
 import { FileButtons } from './ui/FileButtons';
 
@@ -56,6 +57,7 @@ function App() {
         <div className='viewport-badges'>
           <FrameBadge />
           <ShapeBadge />
+          <PinBadge />
         </div>
         <ViewButtons />
       </main>

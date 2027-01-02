@@ -16,8 +16,12 @@ export type PresetState = {
 };
 
 function syncGhost(active: ActivePreset | null, showGhost: boolean): void {
-  const ghost = active && showGhost ? PRESETS[active.id].variants[otherVariant(active.variant)].pipeline : null;
-  viewStore.getState().setGhost(ghost);
+  const view = viewStore.getState();
+  if (active && showGhost) {
+    view.setGhost(PRESETS[active.id].variants[otherVariant(active.variant)].pipeline);
+  } else if (!view.pinned) {
+    view.setGhost(null);
+  }
 }
 
 export const presetStore = createStore<PresetState>()((set, get) => ({
