@@ -19,6 +19,7 @@ import { playbackStore } from '../store/playbackStore';
 import { ModelPicker } from './ModelPicker';
 import { PresetMenu } from './PresetMenu';
 import { LockBar } from './LockBar';
+import { PinButton } from './PinButton';
 
 const ADD_BUTTONS: { kind: OperationKind; label: string }[] = [
   { kind: 'translate', label: '+ Translate' },
@@ -52,6 +53,7 @@ export function PipelinePanel() {
       <header className="panel-header">
         <h2>Pipeline</h2>
         <div className="row">
+          <PinButton />
           <button type="button" onClick={undo} disabled={!canUndo} title="Undo (Ctrl+Z)">
             Undo
           </button>

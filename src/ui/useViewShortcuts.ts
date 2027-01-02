@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { togglePin } from '../store/pin';
 import { viewStore } from '../store/viewStore';
 import { isFormField } from './Keyboard';
 
@@ -15,6 +16,9 @@ export function useViewShortcuts(): void {
       } else if (event.key === 'Home') {
         event.preventDefault();
         viewStore.getState().requestCamera('reset');
+      } else if (event.key === 'p' || event.key === 'P') {
+        event.preventDefault();
+        togglePin();
       }
     };
 

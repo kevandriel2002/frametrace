@@ -18,8 +18,11 @@ export type ViewState = {
   selectedVertex: number | null;
   selectVertex: (index: number | null) => void;
   ghost: Pipeline | null;
+  pinned: boolean;
   setGhost: (ghost: Pipeline | null) => void;
+  pinGhost: (ghost: Pipeline) => void;
 };
+
 
 export const viewStore = createStore<ViewState>()((set) => ({
   model: 'house',
@@ -28,11 +31,13 @@ export const viewStore = createStore<ViewState>()((set) => ({
   cameraRequest: null,
   selectedVertex: null,
   ghost: null,
+  pinned: false,
 
   setModel: (model) => set({ model, selectedVertex: null }),
   setDisplay: (display) => set({ display }),
   setLabels: (labels) => set({ labels }),
   requestCamera: (view) => set({ cameraRequest: { view } }),
   selectVertex: (selectedVertex) => set({ selectedVertex }),
-  setGhost: (ghost) => set({ ghost }),
+  setGhost: (ghost) => set({ ghost, pinned: false }),
+  pinGhost: (ghost) => set({ ghost, pinned: true }),
 }));
